@@ -31,6 +31,16 @@ router
       .as('auth')
 
     router
+      .group(() => {
+        router.get('/profile/:id', [ProfilesController, 'show']).as('show')
+        router.put('/profiles', [ProfilesController, 'update']).as('update')
+      })
+      .as('profiles')
+      .use(middleware.auth())
+
+    router.get('/avatars/:filename', [AvatarsController, 'show']).as('avatars.show')
+
+    router
       .resource('cities', CitiesController)
       .apiOnly()
       .use(['store', 'update', 'destroy'], middleware.auth())
@@ -44,16 +54,6 @@ router
       .resource('tags', TagsController)
       .apiOnly()
       .use(['store', 'update', 'destroy'], middleware.auth())
-
-    router
-      .group(() => {
-        router.get('/profile/:id', [ProfilesController, 'show']).as('show')
-        router.put('/profiles', [ProfilesController, 'update']).as('update')
-      })
-      .as('profiles')
-      .use(middleware.auth())
-
-    router.get('/avatars/:filename', [AvatarsController, 'show']).as('avatars.show')
 
     router
       .group(() => {
