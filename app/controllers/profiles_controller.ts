@@ -6,6 +6,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import { unlink } from 'node:fs/promises'
+import { basename } from 'node:path'
 
 @inject()
 export default class ProfilesController {
@@ -37,9 +38,9 @@ export default class ProfilesController {
 
       if (avatar) {
         await avatar.move(app.makePath('uploads/avatars'))
-        user!.avatarUrl = `/avatar/${avatar.fileName}`
+        user!.avatarUrl = `/uploads/avatars/${avatar.fileName}`
       } else if (!avatarUrl && user?.avatarUrl) {
-        await unlink(app.makePath('uploads', user.avatarUrl))
+        await unlink(app.makePath('uploads/avatars', basename(user.avatarUrl)))
         user!.avatarUrl = null
       }
 

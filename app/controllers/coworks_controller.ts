@@ -7,6 +7,7 @@ import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import { unlink } from 'node:fs/promises'
 import CoworkPolicy from '#policies/cowork_policy'
+import { basename } from 'node:path'
 
 export default class CoworksController {
   /**
@@ -47,7 +48,7 @@ export default class CoworksController {
     try {
       if (thumbnail) {
         await thumbnail.move(app.makePath('uploads/coworks'))
-        cowork.thumbnailUrl = `/coworks/${thumbnail.fileName}`
+        cowork.thumbnailUrl = `/uploads/coworks/${thumbnail.fileName}`
       }
 
       await trx.commit()
@@ -76,7 +77,7 @@ export default class CoworksController {
    * Handle form submission for the edit action
    */
   async update({ params, request, auth, bouncer }: HttpContext) {
-    await bouncer.with(CoworkPolicy).authorize('store')
+    await bouncer.with(CoworkPolicy).authorize('update')
     let city
     let relatedTags
     const { thumbnail, thumbnailUrl, tags, ...data } =
@@ -94,9 +95,9 @@ export default class CoworksController {
     try {
       if (thumbnail) {
         await thumbnail.move(app.makePath('uploads/coworks'))
-        cowork.thumbnailUrl = `/avatar/${thumbnail.fileName}`
+        cowork.thumbnailUrl = `/uploads/coworks/${thumbnail.fileName}`
       } else if (!thumbnailUrl && cowork.thumbnailUrl) {
-        await unlink(app.makePath('uploads', cowork.thumbnailUrl))
+        await unlink(app.makePath('uploads/coworks', basename(cowork.thumbnailUrl)))
         cowork.thumbnailUrl = null
       }
 
@@ -127,6 +128,7 @@ export default class CoworksController {
   async destroy({ params, bouncer }: HttpContext) {
     await bouncer.with(CoworkPolicy).authorize('destroy')
 
+    //TODO: Delete the thumbnail file from the uploads folder if it exists
     const cowork = await Cowork.findByOrFail('id', params.id)
     await cowork.related('coworkTags').detach()
     await cowork.delete()
