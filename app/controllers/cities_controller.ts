@@ -17,7 +17,7 @@ export default class CitiesController {
    * Handle form submission for the create action
    */
   async store({ request, auth, bouncer }: HttpContext) {
-    await bouncer.with(CityPolicy).authorize('store')
+    await bouncer.with(CityPolicy).authorize('autorizedUser')
     const data = await request.validateUsing(createCityValidator)
     const city = await City.create({ createdBy: auth.user!.id, ...data })
 
@@ -38,7 +38,7 @@ export default class CitiesController {
    * Handle form submission for the edit action
    */
   async update({ params, request, auth, bouncer }: HttpContext) {
-    await bouncer.with(CityPolicy).authorize('update')
+    await bouncer.with(CityPolicy).authorize('autorizedUser')
     const data = await request.validateUsing(updateCityValidator)
     const city = await City.findByOrFail('id', params.id)
     city.merge({ updatedBy: auth.user!.id, ...data }).save()
@@ -53,7 +53,7 @@ export default class CitiesController {
    * Delete record
    */
   async destroy({ params, bouncer }: HttpContext) {
-    await bouncer.with(CityPolicy).authorize('update')
+    await bouncer.with(CityPolicy).authorize('autorizedUser')
     const city = await City.findByOrFail('id', params.id)
     await city.delete()
 

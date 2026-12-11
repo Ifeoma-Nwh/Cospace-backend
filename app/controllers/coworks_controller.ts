@@ -26,7 +26,7 @@ export default class CoworksController {
    * Handle form submission for the create action
    */
   async store({ request, auth, bouncer }: HttpContext) {
-    await bouncer.with(CoworkPolicy).authorize('store')
+    await bouncer.with(CoworkPolicy).authorize('autorizedUser')
 
     const { thumbnail, thumbnailUrl, tags, ...data } =
       await request.validateUsing(createCoworkValidator)
@@ -77,7 +77,8 @@ export default class CoworksController {
    * Handle form submission for the edit action
    */
   async update({ params, request, auth, bouncer }: HttpContext) {
-    await bouncer.with(CoworkPolicy).authorize('update')
+    await bouncer.with(CoworkPolicy).authorize('autorizedUser')
+
     let city
     let relatedTags
     const { thumbnail, thumbnailUrl, tags, ...data } =
@@ -126,7 +127,7 @@ export default class CoworksController {
    * Delete record
    */
   async destroy({ params, bouncer }: HttpContext) {
-    await bouncer.with(CoworkPolicy).authorize('destroy')
+    await bouncer.with(CoworkPolicy).authorize('autorizedUser')
 
     //TODO: Delete the thumbnail file from the uploads folder if it exists
     const cowork = await Cowork.findByOrFail('id', params.id)

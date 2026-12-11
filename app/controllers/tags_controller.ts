@@ -17,7 +17,7 @@ export default class TagsController {
    * Handle form submission for the create action
    */
   async store({ request, auth, bouncer }: HttpContext) {
-    await bouncer.with(TagPolicy).authorize('store')
+    await bouncer.with(TagPolicy).authorize('autorizedUser')
 
     const data = await request.validateUsing(tagValidator)
     const tag = await Tag.create({ createdBy: auth.user!.id, ...data })
@@ -39,7 +39,7 @@ export default class TagsController {
    * Handle form submission for the edit action
    */
   async update({ params, request, auth, bouncer }: HttpContext) {
-    await bouncer.with(TagPolicy).authorize('store')
+    await bouncer.with(TagPolicy).authorize('autorizedUser')
 
     const tag = await Tag.findByOrFail('id', params.id)
 
@@ -54,7 +54,7 @@ export default class TagsController {
    * Delete record
    */
   async destroy({ params, bouncer }: HttpContext) {
-    await bouncer.with(TagPolicy).authorize('store')
+    await bouncer.with(TagPolicy).authorize('autorizedUser')
 
     const tag = await Tag.findByOrFail('id', params.id)
 

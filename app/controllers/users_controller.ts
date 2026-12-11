@@ -5,7 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class UsersController {
   async index({ bouncer }: HttpContext) {
-    await bouncer.with(UserPolicy).authorize('index')
+    await bouncer.with(UserPolicy).authorize('isAdmin')
 
     const users = await User.all()
 
@@ -13,7 +13,7 @@ export default class UsersController {
   }
 
   async show({ params, bouncer }: HttpContext) {
-    await bouncer.with(UserPolicy).authorize('show')
+    await bouncer.with(UserPolicy).authorize('isAdmin')
 
     const user = await User.findOrFail(params.id)
     user.load('createdCities')
@@ -27,7 +27,7 @@ export default class UsersController {
   }
 
   async updateRole({ params, request, bouncer }: HttpContext) {
-    await bouncer.with(UserPolicy).authorize('updateRole')
+    await bouncer.with(UserPolicy).authorize('isAdmin')
 
     const user = await User.findOrFail(params.id)
     const { role } = await request.validateUsing(roleValidator)

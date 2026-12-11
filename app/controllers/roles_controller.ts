@@ -4,7 +4,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class RolesController {
   async index({ bouncer }: HttpContext) {
-    await bouncer.with(RolePolicy).authorize('index')
+    await bouncer.with(RolePolicy).authorize('isAdmin')
 
     const roles = await Role.all()
 
