@@ -1,18 +1,10 @@
-import Tag from '#models/tag'
+import User from '#models/user'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
+import { TagFactory } from '#database/factories/tag_factory'
 
 export default class extends BaseSeeder {
   async run() {
-    // Write your database queries inside the run method
-    await Tag.createMany([
-      { name: 'Wi-Fi', createdBy: 1 },
-      { name: 'Mobilier', createdBy: 1 },
-      { name: 'Espace partagé', createdBy: 1 },
-      { name: 'Machine à café', createdBy: 1 },
-      { name: 'Espaces détente', createdBy: 1 },
-      { name: "Heures d'espace flexibles", createdBy: 1 },
-      { name: 'Salles de réunion', createdBy: 1 },
-      { name: 'Services sur place', createdBy: 1 },
-    ])
+    const admin = await User.findByOrFail('email', 'admin@email.com')
+    await TagFactory.merge({ createdBy: admin.id }).createMany(10)
   }
 }
